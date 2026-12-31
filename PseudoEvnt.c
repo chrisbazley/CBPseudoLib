@@ -52,6 +52,7 @@
                   even when assertions are disabled.
   CJB: 31-Dec-26: Preserve full-width Toolbox event codes and object IDs.
   CJB: 31-Dec-26: Preserve all bits of the Wimp poll mask.
+  CJB: 31-Dec-26: Preserve full-width Wimp message action codes.
 */
 
 #undef FORTIFY /* Prevent macro redirection of event_... calls to
@@ -106,7 +107,7 @@ PseudoEvent_Toolbox_Handler;
 typedef struct
 {
   LinkedListItem list_item;
-  int msg_no;
+  int32_t msg_no;
   WimpMessageHandler *handler;
   void *handle;
 }
@@ -171,7 +172,7 @@ static void print_event(int event_code, WimpPollBlock *poll_block)
     case Wimp_EUserMessage:
     case Wimp_EUserMessageAcknowledge:
     case Wimp_EUserMessageRecorded:
-      DEBUGF("Wimp message event 0x%x action code 0x%x\n",
+      DEBUGF("Wimp message event 0x%x action code %" PRId32 "\n",
              event_code, poll_block->user_message.hdr.action_code);
       break;
     case Wimp_EToolboxEvent:
@@ -391,11 +392,11 @@ _Optional _kernel_oserror *pseudo_event_deregister_toolbox_handlers_for_object(O
   return event_deregister_toolbox_handlers_for_object(object_id);
 }
 
-_Optional _kernel_oserror *pseudo_event_register_message_handler(int msg_no, WimpMessageHandler *handler, void *handle, const char *file, unsigned long line)
+_Optional _kernel_oserror *pseudo_event_register_message_handler(int32_t msg_no, WimpMessageHandler *handler, void *handle, const char *file, unsigned long line)
 {
   _Optional _kernel_oserror *e = NULL;
 
-  DEBUGF("event_register_message_handler called for msg 0x%x at %s:%lu\n", msg_no, file, line);
+  DEBUGF("event_register_message_handler called for msg %" PRId32 " at %s:%lu\n", msg_no, file, line);
 
   _Optional PseudoEvent_Message_Handler *record = Fortify_malloc(sizeof(*record), file, line);
   if (record != NULL)
@@ -437,12 +438,12 @@ static bool message_handler_matches(LinkedList *list, LinkedListItem *item, void
          to_match->handle == record->handle;
 }
 
-_Optional _kernel_oserror *pseudo_event_deregister_message_handler(int msg_no, WimpMessageHandler *handler, void *handle, const char *file, unsigned long line)
+_Optional _kernel_oserror *pseudo_event_deregister_message_handler(int32_t msg_no, WimpMessageHandler *handler, void *handle, const char *file, unsigned long line)
 {
   PseudoEvent_Message_Handler to_match = {
     {NULL, NULL}, msg_no, handler, handle};
 
-  DEBUGF("event_deregister_message_handler called for msg 0x%x at %s:%lu\n", msg_no, file, line);
+  DEBUGF("event_deregister_message_handler called for msg %" PRId32 " at %s:%lu\n", msg_no, file, line);
 
   _Optional LinkedListItem *item = linkedlist_for_each(&msg_handlers, message_handler_matches, &to_match);
   assert(item != NULL);

@@ -60,6 +60,7 @@
   CJB: 29-Oct-26: Allow null buffers in button_get_value size queries.
   CJB: 09-Nov-26: Match saveas_set_file_name's read-only filename parameter.
   CJB: 31-Dec-26: Allow full-width Toolbox event lists.
+  CJB: 31-Dec-26: Allow full-width Wimp message lists.
 */
 
 #undef FORTIFY /* Prevent macro redirection of toolbox_... calls to
@@ -130,7 +131,7 @@ void pseudo_toolbox_reset(void)
 
 _Optional _kernel_oserror *pseudo_toolbox_initialise( unsigned int flags,
                                             int wimp_version,
-                                            int *wimp_messages,
+                                            int32_t *wimp_messages,
                                             int32_t *toolbox_events,
                                             char *directory,
                                             MessagesFD *mfd,

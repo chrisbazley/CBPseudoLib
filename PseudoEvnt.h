@@ -32,6 +32,7 @@ History:
   CJB: 21-Sep-26: Move this interface from CBDebugLib to CBPseudoLib.
   CJB: 31-Dec-26: Preserve full-width Toolbox event codes and object IDs.
   CJB: 31-Dec-26: Preserve all bits of the Wimp poll mask.
+  CJB: 31-Dec-26: Preserve full-width Wimp message action codes.
 */
 
 #ifndef PseudoEvnt_h
@@ -105,9 +106,9 @@ _Optional _kernel_oserror *pseudo_event_deregister_toolbox_handler(ObjectId obje
 
 _Optional _kernel_oserror *pseudo_event_deregister_toolbox_handlers_for_object (ObjectId object_id, const char *file, unsigned long line);
 
-_Optional _kernel_oserror *pseudo_event_register_message_handler(int msg_no, WimpMessageHandler *handler, void *handle, const char *file, unsigned long line);
+_Optional _kernel_oserror *pseudo_event_register_message_handler(int32_t msg_no, WimpMessageHandler *handler, void *handle, const char *file, unsigned long line);
 
-_Optional _kernel_oserror *pseudo_event_deregister_message_handler(int msg_no, WimpMessageHandler *handler, void *handle, const char *file, unsigned long line);
+_Optional _kernel_oserror *pseudo_event_deregister_message_handler(int32_t msg_no, WimpMessageHandler *handler, void *handle, const char *file, unsigned long line);
 
 _Optional _kernel_oserror *pseudo_event_register_wimp_handler(ObjectId object_id, int event_code, WimpEventHandler *handler, void *handle, const char *file, unsigned long line);
 

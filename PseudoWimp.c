@@ -63,6 +63,7 @@
   CJB: 25-Aug-26: Initialize temporary redraw blocks in their declarations.
   CJB: 21-Sep-26: Ensure only void * is converted to intptr_t.
   CJB: 21-Sep-26: Move this interface from CBDebugLib to CBPseudoLib.
+  CJB: 31-Dec-26: Preserve full-width Wimp message action codes in diagnostics.
 */
 
 #undef FORTIFY /* Prevent macro redirection of wimp_... calls to
@@ -73,7 +74,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <stdint.h>
+#include <inttypes.h>
 
 /* Acorn C/C++ library headers */
 #include "kernel.h"
@@ -197,14 +198,14 @@ _Optional _kernel_oserror *pseudo_wimp_send_message(int code, void *block, int h
   /* th can be NULL */
   if (e == NULL)
   {
-    int action_code = 0;
+    int32_t action_code = 0;
     if (code == Wimp_EUserMessage || code == Wimp_EUserMessageRecorded ||
         code == Wimp_EUserMessageAcknowledge)
     {
       action_code = ((WimpMessage *)block)->hdr.action_code;
     }
 
-    DEBUGF("Task sends Wimp message code %d (action %d) to handle %d, icon %d at %s:%lu\n",
+    DEBUGF("Task sends Wimp message code %d (action %" PRId32 ") to handle %d, icon %d at %s:%lu\n",
            code, action_code, handle, icon, file, line);
     NOT_USED(action_code);
     if (capture)
