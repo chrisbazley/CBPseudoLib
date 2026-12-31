@@ -50,13 +50,14 @@
   CJB: 21-Sep-26: Move this interface from CBDebugLib to CBPseudoLib.
   CJB: 21-Sep-26: Abort if a handler being deregistered was not registered,
                   even when assertions are disabled.
+  CJB: 31-Dec-26: Preserve full-width Toolbox event codes and object IDs.
 */
 
 #undef FORTIFY /* Prevent macro redirection of event_... calls to
                   pseudo_event_... functions within this source file. */
 
 /* ISO library headers */
-#include <stdint.h>
+#include <inttypes.h>
 #include <stdbool.h>
 #include <stdlib.h>
 
@@ -95,7 +96,7 @@ typedef struct
 {
   LinkedListItem list_item;
   ObjectId object_id;
-  int event_code;
+  int32_t event_code;
   ToolboxEventHandler *handler;
   void *handle;
 }
@@ -173,7 +174,7 @@ static void print_event(int event_code, WimpPollBlock *poll_block)
              event_code, poll_block->user_message.hdr.action_code);
       break;
     case Wimp_EToolboxEvent:
-      DEBUGF("Toolbox event 0x%x\n", tb->hdr.event_code);
+      DEBUGF("Toolbox event 0x%" PRIx32 "\n", tb->hdr.event_code);
       switch (tb->hdr.event_code)
       {
         case Toolbox_ObjectAutoCreated:
@@ -294,11 +295,11 @@ _Optional _kernel_oserror *pseudo_event_poll_idle(_Optional int *event_code, _Op
   return e;
 }
 
-_Optional _kernel_oserror *pseudo_event_register_toolbox_handler(ObjectId object_id, int event_code, ToolboxEventHandler *handler, void *handle, const char *file, unsigned long line)
+_Optional _kernel_oserror *pseudo_event_register_toolbox_handler(ObjectId object_id, int32_t event_code, ToolboxEventHandler *handler, void *handle, const char *file, unsigned long line)
 {
   _Optional _kernel_oserror *e = NULL;
 
-  DEBUGF("event_register_toolbox_handler called for event 0x%x on object 0x%x at %s:%lu\n", event_code, (unsigned)object_id, file, line);
+  DEBUGF("event_register_toolbox_handler called for event %" PRId32 " on object %" PRId32 " at %s:%lu\n", event_code, object_id, file, line);
 
   _Optional PseudoEvent_Toolbox_Handler *record = Fortify_malloc(sizeof(*record), file, line);
   if (record != NULL)
@@ -341,12 +342,12 @@ static bool toolbox_handler_matches(LinkedList *list, LinkedListItem *item, void
          to_match->handle == record->handle;
 }
 
-_Optional _kernel_oserror *pseudo_event_deregister_toolbox_handler(ObjectId object_id, int event_code, ToolboxEventHandler *handler, void *handle, const char *file, unsigned long line)
+_Optional _kernel_oserror *pseudo_event_deregister_toolbox_handler(ObjectId object_id, int32_t event_code, ToolboxEventHandler *handler, void *handle, const char *file, unsigned long line)
 {
   PseudoEvent_Toolbox_Handler to_match = {
     {NULL, NULL}, object_id, event_code, handler, handle};
 
-  DEBUGF("event_deregister_toolbox_handler called for event 0x%x on object 0x%x at %s:%lu\n", event_code, (unsigned)object_id, file, line);
+  DEBUGF("event_deregister_toolbox_handler called for event %" PRId32 " on object %" PRId32 " at %s:%lu\n", event_code, object_id, file, line);
 
   _Optional LinkedListItem *item = linkedlist_for_each(&tb_handlers, toolbox_handler_matches, &to_match);
   assert(item != NULL);
@@ -363,7 +364,7 @@ static bool deregister_toolbox_handlers_for_object(LinkedList *list, LinkedListI
 {
   PseudoEvent_Toolbox_Handler *const record =
     CONTAINER_OF(item, PseudoEvent_Toolbox_Handler, list_item);
-  const int * const object_id = arg;
+  const ObjectId * const object_id = arg;
 
   assert(list == &tb_handlers);
   assert(record != NULL);
@@ -377,12 +378,12 @@ static bool deregister_toolbox_handlers_for_object(LinkedList *list, LinkedListI
   return false; /* next list item */
 }
 
-_Optional _kernel_oserror *pseudo_event_deregister_toolbox_handlers_for_object(int object_id, const char *file, unsigned long line)
+_Optional _kernel_oserror *pseudo_event_deregister_toolbox_handlers_for_object(ObjectId object_id, const char *file, unsigned long line)
 {
   NOT_USED(file);
   NOT_USED(line);
 
-  DEBUGF("event_deregister_toolbox_handlers_for_object called for object 0x%x at %s:%lu\n", (unsigned)object_id, file, line);
+  DEBUGF("event_deregister_toolbox_handlers_for_object called for object %" PRId32 " at %s:%lu\n", object_id, file, line);
 
   linkedlist_for_each(&tb_handlers, deregister_toolbox_handlers_for_object, &object_id);
 
@@ -457,7 +458,7 @@ _Optional _kernel_oserror *pseudo_event_register_wimp_handler(ObjectId object_id
 {
   _Optional _kernel_oserror *e = NULL;
 
-  DEBUGF("event_register_wimp_handler called for event 0x%x on object 0x%x at %s:%lu\n", event_code, object_id, file, line);
+  DEBUGF("event_register_wimp_handler called for event 0x%x on object %" PRId32 " at %s:%lu\n", event_code, object_id, file, line);
 
   _Optional PseudoEvent_Wimp_Handler *record = Fortify_malloc(sizeof(*record), file, line);
   if (record != NULL)
@@ -505,7 +506,7 @@ _Optional _kernel_oserror *pseudo_event_deregister_wimp_handler(ObjectId object_
   PseudoEvent_Wimp_Handler to_match = {
     {NULL, NULL}, object_id, event_code, handler, handle};
 
-  DEBUGF("event_deregister_wimp_handler called for event 0x%x on object 0x%x at %s:%lu\n", event_code, object_id, file, line);
+  DEBUGF("event_deregister_wimp_handler called for event 0x%x on object %" PRId32 " at %s:%lu\n", event_code, object_id, file, line);
 
   _Optional LinkedListItem *item = linkedlist_for_each(&wimp_handlers, wimp_handler_matches, &to_match);
   assert(item != NULL);
@@ -522,7 +523,7 @@ static bool deregister_wimp_handlers_for_object(LinkedList *list, LinkedListItem
 {
   PseudoEvent_Wimp_Handler *const record =
     CONTAINER_OF(item, PseudoEvent_Wimp_Handler, list_item);
-  const int * const object_id = arg;
+  const ObjectId * const object_id = arg;
 
   assert(list == &wimp_handlers);
   assert(record != NULL);
@@ -536,12 +537,12 @@ static bool deregister_wimp_handlers_for_object(LinkedList *list, LinkedListItem
   return false; /* next list item */
 }
 
-_Optional _kernel_oserror *pseudo_event_deregister_wimp_handlers_for_object(int object_id, const char *file, unsigned long line)
+_Optional _kernel_oserror *pseudo_event_deregister_wimp_handlers_for_object(ObjectId object_id, const char *file, unsigned long line)
 {
   NOT_USED(file);
   NOT_USED(line);
 
-  DEBUGF("event_deregister_wimp_handlers_for_object called for object 0x%x at %s:%lu\n", object_id, file, line);
+  DEBUGF("event_deregister_wimp_handlers_for_object called for object %" PRId32 " at %s:%lu\n", object_id, file, line);
 
   linkedlist_for_each(&wimp_handlers, deregister_wimp_handlers_for_object, &object_id);
 
