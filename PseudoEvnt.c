@@ -53,6 +53,7 @@
   CJB: 31-Dec-26: Preserve full-width Toolbox event codes and object IDs.
   CJB: 31-Dec-26: Preserve all bits of the Wimp poll mask.
   CJB: 31-Dec-26: Preserve full-width Wimp message action codes.
+  CJB: 31-Dec-26: Print full-width error numbers.
 */
 
 #undef FORTIFY /* Prevent macro redirection of event_... calls to
@@ -147,7 +148,7 @@ _Optional _kernel_oserror *pseudo_event_initialise(IdBlock *block, const char *f
     e = event_initialise(block);
     if (e != NULL)
     {
-      DEBUGF("event_initialise error: 0x%x %s\n", e->errnum, e->errmess);
+      DEBUGF("event_initialise error: %" PRId32 " %s\n", e->errnum, e->errmess);
     }
   }
 
@@ -214,7 +215,7 @@ _Optional _kernel_oserror *pseudo_event_poll(_Optional int *event_code, _Optiona
     e = event_poll(event_code, poll_block, poll_word);
     if (e != NULL)
     {
-      DEBUGF("event_poll error: 0x%x %s\n", e->errnum, e->errmess);
+      DEBUGF("event_poll error: %" PRId32 " %s\n", e->errnum, e->errmess);
     }
     else
     {
@@ -239,7 +240,7 @@ _Optional _kernel_oserror *pseudo_event_wait_for_idle(void)
     e = event_get_mask(&mask);
     if (e != NULL)
     {
-      DEBUGF("event_get_mask error: 0x%x %s\n", e->errnum, e->errmess);
+      DEBUGF("event_get_mask error: %" PRId32 " %s\n", e->errnum, e->errmess);
     }
     else
     {
@@ -250,7 +251,7 @@ _Optional _kernel_oserror *pseudo_event_wait_for_idle(void)
       e = wimp_poll(mask & ~Wimp_Poll_NullMask, &poll_block, &pollword, &event_code);
       if (e != NULL)
       {
-        DEBUGF("wimp_poll error: 0x%x %s\n", e->errnum, e->errmess);
+        DEBUGF("wimp_poll error: %" PRId32 " %s\n", e->errnum, e->errmess);
       }
       else if (event_code != Wimp_ENull)
       {
@@ -258,7 +259,7 @@ _Optional _kernel_oserror *pseudo_event_wait_for_idle(void)
         e = event_dispatch(event_code, &poll_block);
         if (e != NULL)
         {
-          DEBUGF("event_dispatch error: 0x%x %s\n", e->errnum, e->errmess);
+          DEBUGF("event_dispatch error: %" PRId32 " %s\n", e->errnum, e->errmess);
         }
       }
     }
@@ -286,7 +287,7 @@ _Optional _kernel_oserror *pseudo_event_poll_idle(_Optional int *event_code, _Op
     e = event_poll_idle(event_code, poll_block, earliest, poll_word);
     if (e != NULL)
     {
-      DEBUGF("event_poll_idle error: 0x%x %s\n", e->errnum, e->errmess);
+      DEBUGF("event_poll_idle error: %" PRId32 " %s\n", e->errnum, e->errmess);
     }
     else
     {
@@ -316,7 +317,7 @@ _Optional _kernel_oserror *pseudo_event_register_toolbox_handler(ObjectId object
     }
     else
     {
-      DEBUGF("event_register_toolbox_handler error: 0x%x %s\n", e->errnum, e->errmess);
+      DEBUGF("event_register_toolbox_handler error: %" PRId32 " %s\n", e->errnum, e->errmess);
       Fortify_free(record, file, line);
     }
   }
@@ -411,7 +412,7 @@ _Optional _kernel_oserror *pseudo_event_register_message_handler(int32_t msg_no,
     }
     else
     {
-      DEBUGF("event_register_message_handler error: 0x%x %s\n", e->errnum, e->errmess);
+      DEBUGF("event_register_message_handler error: %" PRId32 " %s\n", e->errnum, e->errmess);
       Fortify_free(record, file, line);
     }
   }
@@ -475,7 +476,7 @@ _Optional _kernel_oserror *pseudo_event_register_wimp_handler(ObjectId object_id
     }
     else
     {
-      DEBUGF("event_register_wimp_handler error: 0x%x %s\n", e->errnum, e->errmess);
+      DEBUGF("event_register_wimp_handler error: %" PRId32 " %s\n", e->errnum, e->errmess);
       Fortify_free(record, file, line);
     }
   }

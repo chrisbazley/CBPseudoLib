@@ -61,6 +61,7 @@
   CJB: 09-Nov-26: Match saveas_set_file_name's read-only filename parameter.
   CJB: 31-Dec-26: Allow full-width Toolbox event lists.
   CJB: 31-Dec-26: Allow full-width Wimp message lists.
+  CJB: 31-Dec-26: Print full-width error numbers.
 */
 
 #undef FORTIFY /* Prevent macro redirection of toolbox_... calls to
@@ -70,7 +71,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <stdbool.h>
-#include <stdint.h>
+#include <inttypes.h>
 
 /* Acorn C/C++ library headers */
 #include "kernel.h"
@@ -171,7 +172,7 @@ static bool template_name_matches(LinkedList *list, LinkedListItem *item, void *
   _Optional _kernel_oserror *e = toolbox_get_template_name(0, record->object_id, buffer, sizeof(buffer), &nbytes);
   if (e != NULL)
   {
-    DEBUGF("toolbox_get_template_name error: 0x%x %s\n", e->errnum, e->errmess);
+    DEBUGF("toolbox_get_template_name error: %" PRId32 " %s\n", e->errnum, e->errmess);
     return false;
   }
   else
