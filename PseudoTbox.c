@@ -59,6 +59,7 @@
   CJB: 21-Sep-26: Move this interface from CBDebugLib to CBPseudoLib.
   CJB: 29-Oct-26: Allow null buffers in button_get_value size queries.
   CJB: 09-Nov-26: Match saveas_set_file_name's read-only filename parameter.
+  CJB: 31-Dec-26: Allow full-width Toolbox event lists.
 */
 
 #undef FORTIFY /* Prevent macro redirection of toolbox_... calls to
@@ -130,7 +131,7 @@ void pseudo_toolbox_reset(void)
 _Optional _kernel_oserror *pseudo_toolbox_initialise( unsigned int flags,
                                             int wimp_version,
                                             int *wimp_messages,
-                                            int *toolbox_events,
+                                            int32_t *toolbox_events,
                                             char *directory,
                                             MessagesFD *mfd,
                                             IdBlock *idb,
