@@ -51,6 +51,7 @@
   CJB: 21-Sep-26: Abort if a handler being deregistered was not registered,
                   even when assertions are disabled.
   CJB: 31-Dec-26: Preserve full-width Toolbox event codes and object IDs.
+  CJB: 31-Dec-26: Preserve all bits of the Wimp poll mask.
 */
 
 #undef FORTIFY /* Prevent macro redirection of event_... calls to
@@ -152,7 +153,7 @@ _Optional _kernel_oserror *pseudo_event_initialise(IdBlock *block, const char *f
   return e;
 }
 
-_Optional _kernel_oserror *pseudo_event_set_mask(unsigned int mask, const char *file, unsigned long line)
+_Optional _kernel_oserror *pseudo_event_set_mask(uint32_t mask, const char *file, unsigned long line)
 {
   _Optional _kernel_oserror *e = pseudokern_fail(file, line);
 
@@ -231,7 +232,7 @@ _Optional _kernel_oserror *pseudo_event_wait_for_idle(void)
 
   do
   {
-    unsigned int mask;
+    uint32_t mask;
 
     DEBUGF("Waiting for idle (count %u)\n", count);
     e = event_get_mask(&mask);
